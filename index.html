@@ -1,0 +1,826 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Learn with Raid</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      height: 100%;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: linear-gradient(180deg, #e0f2fe, #fef9c3);
+    }
+
+    body {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .game-container {
+      width: 100vw;
+      height: 100vh;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .header {
+      text-align: center;
+      margin-bottom: 4px;
+    }
+
+    /* إطار ملفت لعنوان Learn with Raid */
+    .title-frame {
+      display: inline-block;
+      padding: 3px;
+      border-radius: 999px;
+      background: linear-gradient(135deg, #f97316, #ec4899, #6366f1, #22c55e);
+      box-shadow: 0 8px 20px rgba(15, 23, 42, 0.25);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .title-frame::before {
+      content: "";
+      position: absolute;
+      inset: -40%;
+      background: conic-gradient(from 0deg, #f97316, #ec4899, #6366f1, #22c55e, #f97316);
+      opacity: 0.35;
+      animation: spinGlow 10s linear infinite;
+    }
+
+    .title-inner {
+      position: relative;
+      padding: 8px 26px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(6px);
+    }
+
+    .title {
+      font-size: 1.8rem;
+      font-weight: 800;
+      color: #111827;
+      letter-spacing: 0.03em;
+      white-space: nowrap;
+    }
+
+    .title span.icon-left,
+    .title span.icon-right {
+      font-size: 1.4rem;
+      vertical-align: middle;
+    }
+
+    .title span.icon-left {
+      margin-inline-end: 6px;
+    }
+
+    .title span.icon-right {
+      margin-inline-start: 6px;
+    }
+
+    @keyframes spinGlow {
+      to {
+        transform: rotate(360deg);
+      }
+    }
+
+    .level-text {
+      font-size: 0.95rem;
+      color: #4b5563;
+      margin-top: 6px;
+    }
+
+    /* Progress */
+    .progress-wrapper {
+      margin-top: 8px;
+    }
+
+    .progress-row {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.85rem;
+      color: #374151;
+      margin-bottom: 4px;
+    }
+
+    .progress-bar {
+      width: 100%;
+      height: 12px;
+      border-radius: 999px;
+      background: #dbeafe;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      width: 0;
+      height: 100%;
+      background: linear-gradient(90deg, #3b82f6, #22c55e);
+      transition: width 0.3s ease-out;
+    }
+
+    .levels-wrapper {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .level-screen {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 16px;
+    }
+
+    .boxes-row {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .apple-box {
+      background: #ffffffaa;
+      border-radius: 16px;
+      padding: 8px;
+      min-width: 90px;
+      min-height: 80px;
+      border: 2px solid #bfdbfe;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+      gap: 4px;
+      box-shadow: 0 4px 10px rgba(15, 23, 42, 0.08);
+    }
+
+    .apple-box-label {
+      font-size: 0.8rem;
+      color: #4b5563;
+    }
+
+    .apples {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 4px;
+      font-size: 1.6rem;
+    }
+
+    .operator {
+      font-size: 2rem;
+      font-weight: 700;
+      color: #1f2937;
+      min-width: 30px;
+      text-align: center;
+    }
+
+    .question-text {
+      text-align: center;
+      font-size: 1rem;
+      color: #374151;
+      margin-top: 4px;
+    }
+
+    /* Choices */
+    .choices-wrapper {
+      margin-top: 4px;
+    }
+
+    .choices-title {
+      text-align: center;
+      font-size: 0.95rem;
+      color: #4b5563;
+      margin-bottom: 8px;
+    }
+
+    .choices-row {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .choice-btn {
+      min-width: 60px;
+      padding: 10px 0;
+      border-radius: 999px;
+      border: none;
+      background: #fef3c7;
+      color: #92400e;
+      font-size: 1.2rem;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 3px 8px rgba(0, 0, 0, 0.1);
+      touch-action: manipulation;
+      transition: transform 0.1s ease, box-shadow 0.1s ease, background 0.15s ease;
+    }
+
+    .choice-btn:active {
+      transform: scale(0.96);
+      box-shadow: 0 0 0 2px rgba(251, 191, 36, 0.6);
+    }
+
+    .footer {
+      margin-top: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.9rem;
+      color: #374151;
+    }
+
+    .badge {
+      background: #ecfdf5;
+      color: #166534;
+      padding: 4px 10px;
+      border-radius: 999px;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 0.8rem;
+    }
+
+    /* Number line (Level 3) */
+    .numberline-container {
+      display: flex;
+      justify-content: center;
+      margin-bottom: 8px;
+    }
+
+    .number-line {
+      display: flex;
+      gap: 4px;
+      align-items: flex-end;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+
+    .num-cell {
+      position: relative;
+      min-width: 28px;
+      padding: 4px 0;
+      border-radius: 8px;
+      background: #eff6ff;
+      font-size: 0.8rem;
+      text-align: center;
+      color: #111827;
+    }
+
+    .num-cell.start {
+      background: #bfdbfe;
+      font-weight: 600;
+    }
+
+    .num-cell.end {
+      background: #bbf7d0;
+      font-weight: 600;
+    }
+
+    .bunny {
+      position: absolute;
+      top: -18px;
+      left: 50%;
+      transform: translateX(-50%);
+      font-size: 1.2rem;
+    }
+
+    .end-screen {
+      text-align: center;
+      width: 100%;
+    }
+
+    .end-title {
+      font-size: 1.4rem;
+      font-weight: 700;
+      margin-bottom: 6px;
+      color: #111827;
+    }
+
+    .end-text {
+      font-size: 0.95rem;
+      margin-bottom: 10px;
+      color: #374151;
+    }
+
+    .btn-primary {
+      border: none;
+      border-radius: 999px;
+      padding: 8px 18px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+      background: linear-gradient(90deg, #6366f1, #22c55e);
+      color: #ffffff;
+      touch-action: manipulation;
+    }
+
+    .hidden {
+      display: none;
+    }
+  </style>
+</head>
+<body>
+  <div class="game-container">
+    <div>
+      <div class="header">
+        <!-- عنوان Learn with Raid داخل إطار ملفت -->
+        <div class="title-frame">
+          <div class="title-inner">
+            <div class="title">
+              <span class="icon-left">🎓</span>
+              Learn with Raid
+              <span class="icon-right">✨</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="level-text" id="level-text">المستوى ١ من ٣ – عد التفاحات</div>
+      </div>
+
+      <div class="progress-wrapper">
+        <div class="progress-row">
+          <div id="progress-text">المستوى ١ – السؤال ١ من ٦</div>
+          <div id="score-text">الصحيحة: ٠</div>
+        </div>
+        <div class="progress-bar">
+          <div class="progress-fill" id="progress-fill"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="levels-wrapper">
+      <!-- LEVEL 1: عد التفاحات -->
+      <div id="level1-screen" class="level-screen">
+        <div class="boxes-row">
+          <div class="apple-box">
+            <div class="apple-box-label">الصندوق ١</div>
+            <div class="apples" id="l1-box1-apples"></div>
+          </div>
+
+          <div class="operator">+</div>
+
+          <div class="apple-box">
+            <div class="apple-box-label">الصندوق ٢</div>
+            <div class="apples" id="l1-box2-apples"></div>
+          </div>
+
+          <div class="operator">=</div>
+
+          <div class="apple-box" id="l1-box3">
+            <div class="apple-box-label">إجمالي التفاح الذي اخترته</div>
+            <div class="apples" id="l1-box3-apples"></div>
+          </div>
+        </div>
+
+        <div class="question-text" id="l1-question-text">
+          كم عدد التفاحات كلها معًا؟
+        </div>
+
+        <div class="choices-wrapper">
+          <div class="choices-title">اختر العدد الصحيح 👇</div>
+          <div class="choices-row" id="l1-choices-row"></div>
+        </div>
+
+        <div class="footer">
+          <div class="badge">
+            🔢 أعداد من ١ إلى ٩ | المجموع ≤ ١٠
+          </div>
+          <div id="streak-text">سلسلة صحيحة: ٠</div>
+        </div>
+      </div>
+
+      <!-- LEVEL 2: العدد الناقص -->
+      <div id="level2-screen" class="level-screen hidden">
+        <div class="boxes-row">
+          <div class="apple-box">
+            <div class="apple-box-label">الجزء المعروف</div>
+            <div class="apples" id="l2-box1-apples"></div>
+          </div>
+
+          <div class="operator">+</div>
+
+          <div class="apple-box" id="l2-box2">
+            <div class="apple-box-label">الجزء الناقص (اختيارك)</div>
+            <div class="apples" id="l2-box2-apples"></div>
+          </div>
+
+          <div class="operator">=</div>
+
+          <div class="apple-box" id="l2-box3">
+            <div class="apple-box-label">المجموع المعروف</div>
+            <div class="apples" id="l2-box3-apples"></div>
+          </div>
+        </div>
+
+        <div class="question-text" id="l2-question-text">
+          ٣ + ؟ = ٥ – كم تفاحة تنقص؟
+        </div>
+
+        <div class="choices-wrapper">
+          <div class="choices-title">اختر العدد الناقص 👇</div>
+          <div class="choices-row" id="l2-choices-row"></div>
+        </div>
+      </div>
+
+      <!-- LEVEL 3: قفزات الأرنب على خط الأعداد -->
+      <div id="level3-screen" class="level-screen hidden">
+        <div class="numberline-container">
+          <div class="number-line" id="number-line"></div>
+        </div>
+
+        <div class="question-text" id="l3-question-text">
+          ابدأ من ٢ واقفز ٣ خطوات: أين سيتوقف الأرنب؟
+        </div>
+
+        <div class="choices-wrapper">
+          <div class="choices-title">اختر العدد الذي سيتوقف عنده الأرنب 👇</div>
+          <div class="choices-row" id="l3-choices-row"></div>
+        </div>
+
+        <div class="footer">
+          <div class="badge">
+            🐰 جمع باستخدام خط الأعداد
+          </div>
+          <div></div>
+        </div>
+      </div>
+
+      <!-- END SCREEN -->
+      <div class="end-screen hidden" id="end-screen">
+        <div class="end-title">👏 أحسنت!</div>
+        <div class="end-text" id="end-text"></div>
+        <button class="btn-primary" id="restart-btn">إعادة اللعب من البداية</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const totalLevels = 3;
+
+    const state = {
+      level: 1,
+      questionsPerLevel: 6, // عدد الأسئلة لكل مستوى
+      questionIndexInLevel: 0,
+      correctCount: 0,
+      streak: 0,
+      correctAnswer: null,
+      isLocked: false,
+      numberLineStart: 1
+    };
+
+    // عناصر مشتركة
+    const levelTextEl = document.getElementById("level-text");
+    const progressFill = document.getElementById("progress-fill");
+    const progressText = document.getElementById("progress-text");
+    const scoreText = document.getElementById("score-text");
+    const streakText = document.getElementById("streak-text");
+
+    const level1Screen = document.getElementById("level1-screen");
+    const level2Screen = document.getElementById("level2-screen");
+    const level3Screen = document.getElementById("level3-screen");
+    const endScreen = document.getElementById("end-screen");
+    const endText = document.getElementById("end-text");
+    const restartBtn = document.getElementById("restart-btn");
+
+    // LEVEL 1
+    const l1Box1Apples = document.getElementById("l1-box1-apples");
+    const l1Box2Apples = document.getElementById("l1-box2-apples");
+    const l1Box3Apples = document.getElementById("l1-box3-apples");
+    const l1Box3 = document.getElementById("l1-box3");
+    const l1ChoicesRow = document.getElementById("l1-choices-row");
+    const l1QuestionText = document.getElementById("l1-question-text");
+
+    // LEVEL 2
+    const l2Box1Apples = document.getElementById("l2-box1-apples");
+    const l2Box2Apples = document.getElementById("l2-box2-apples");
+    const l2Box3Apples = document.getElementById("l2-box3-apples");
+    const l2Box2 = document.getElementById("l2-box2");
+    const l2ChoicesRow = document.getElementById("l2-choices-row");
+    const l2QuestionText = document.getElementById("l2-question-text");
+
+    // LEVEL 3
+    const numberLineEl = document.getElementById("number-line");
+    const l3QuestionText = document.getElementById("l3-question-text");
+    const l3ChoicesRow = document.getElementById("l3-choices-row");
+
+    function randInt(min, max) {
+      return Math.floor(Math.random() * (max - min + 1)) + min;
+    }
+
+    function shuffle(array) {
+      for (let i = array.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [array[i], array[j]] = [array[j], array[i]];
+      }
+      return array;
+    }
+
+    function renderApples(container, count) {
+      container.innerHTML = "";
+      for (let i = 0; i < count; i++) {
+        const span = document.createElement("span");
+        span.textContent = "🍎";
+        container.appendChild(span);
+      }
+    }
+
+    function renderNumberLine(start, end = null) {
+      let html = "";
+      for (let i = 0; i <= 10; i++) {
+        let classes = "num-cell";
+        let bunnyHere = false;
+        if (i === start) {
+          classes += " start";
+          bunnyHere = true;
+        }
+        if (end !== null && i === end) {
+          classes += " end";
+          bunnyHere = true;
+        }
+        html += `<div class="${classes}">${i}${bunnyHere ? '<div class="bunny">🐰</div>' : ""}</div>`;
+      }
+      numberLineEl.innerHTML = html;
+    }
+
+    function updateLevelLabel() {
+      if (state.level === 1) {
+        levelTextEl.textContent = "المستوى ١ من ٣ – عد التفاحات";
+      } else if (state.level === 2) {
+        levelTextEl.textContent = "المستوى ٢ من ٣ – العدد الناقص";
+      } else {
+        levelTextEl.textContent = "المستوى ٣ من ٣ – قفزات الأرنب على خط الأعداد";
+      }
+    }
+
+    function updateLevelScreenVisibility() {
+      level1Screen.classList.add("hidden");
+      level2Screen.classList.add("hidden");
+      level3Screen.classList.add("hidden");
+      endScreen.classList.add("hidden");
+
+      if (state.level === 1) {
+        level1Screen.classList.remove("hidden");
+      } else if (state.level === 2) {
+        level2Screen.classList.remove("hidden");
+      } else if (state.level === 3) {
+        level3Screen.classList.remove("hidden");
+      }
+    }
+
+    function updateHeader() {
+      const globalAnswered =
+        (state.level - 1) * state.questionsPerLevel + state.questionIndexInLevel;
+      const globalTotal = state.questionsPerLevel * totalLevels;
+      const percent = Math.round((globalAnswered / globalTotal) * 100);
+
+      progressFill.style.width = percent + "%";
+      progressText.textContent = `المستوى ${state.level} – السؤال ${state.questionIndexInLevel + 1} من ${state.questionsPerLevel}`;
+      scoreText.textContent = `الصحيحة: ${state.correctCount}`;
+      streakText.textContent = `سلسلة صحيحة: ${state.streak}`;
+    }
+
+    function createQuestionForCurrentLevel() {
+      if (state.level > totalLevels) {
+        showEndScreen();
+        return;
+      }
+      state.isLocked = false;
+      updateLevelLabel();
+      updateLevelScreenVisibility();
+      updateHeader();
+
+      if (state.level === 1) {
+        createQuestionL1();
+      } else if (state.level === 2) {
+        createQuestionL2();
+      } else {
+        createQuestionL3();
+      }
+    }
+
+    // LEVEL 1: عد التفاحات
+    function createQuestionL1() {
+      l1Box3Apples.innerHTML = "";
+      l1Box3.style.borderColor = "#bfdbfe";
+
+      let a, b;
+      do {
+        a = randInt(1, 9);
+        b = randInt(1, 9);
+      } while (a + b > 10);
+
+      const correct = a + b;
+      state.correctAnswer = correct;
+
+      renderApples(l1Box1Apples, a);
+      renderApples(l1Box2Apples, b);
+      l1QuestionText.textContent = "كم عدد التفاحات كلها معًا؟";
+
+      const options = new Set();
+      options.add(correct);
+      while (options.size < 4) {
+        const cand = randInt(1, 10);
+        options.add(cand);
+      }
+
+      const optionsArray = shuffle(Array.from(options));
+      l1ChoicesRow.innerHTML = "";
+
+      optionsArray.forEach((value) => {
+        const btn = document.createElement("button");
+        btn.className = "choice-btn";
+        btn.textContent = value;
+        btn.addEventListener("click", () => handleChoiceL1(value));
+        l1ChoicesRow.appendChild(btn);
+      });
+    }
+
+    function handleChoiceL1(value) {
+      if (state.isLocked) return;
+      state.isLocked = true;
+
+      renderApples(l1Box3Apples, value);
+
+      if (value === state.correctAnswer) {
+        state.correctCount++;
+        state.streak++;
+        l1Box3.style.borderColor = "#22c55e";
+      } else {
+        state.streak = 0;
+        l1Box3.style.borderColor = "#fb923c";
+      }
+
+      updateHeader();
+
+      setTimeout(nextQuestionOrLevel, 1200);
+    }
+
+    // LEVEL 2: العدد الناقص
+    function createQuestionL2() {
+      l2Box2Apples.innerHTML = "";
+      l2Box2.style.borderColor = "#bfdbfe";
+
+      let total, known;
+      do {
+        total = randInt(2, 10);
+        known = randInt(1, total - 1);
+      } while (known >= total);
+
+      const missing = total - known;
+      state.correctAnswer = missing;
+
+      renderApples(l2Box1Apples, known);
+      renderApples(l2Box3Apples, total);
+
+      l2QuestionText.textContent = `${known} + ؟ = ${total} – كم تفاحة تنقص؟`;
+
+      const options = new Set();
+      options.add(missing);
+      while (options.size < 4) {
+        const cand = randInt(1, 9);
+        options.add(cand);
+      }
+
+      const optionsArray = shuffle(Array.from(options));
+      l2ChoicesRow.innerHTML = "";
+
+      optionsArray.forEach((value) => {
+        const btn = document.createElement("button");
+        btn.className = "choice-btn";
+        btn.textContent = value;
+        btn.addEventListener("click", () => handleChoiceL2(value));
+        l2ChoicesRow.appendChild(btn);
+      });
+    }
+
+    function handleChoiceL2(value) {
+      if (state.isLocked) return;
+      state.isLocked = true;
+
+      renderApples(l2Box2Apples, value);
+
+      if (value === state.correctAnswer) {
+        state.correctCount++;
+        state.streak++;
+        l2Box2.style.borderColor = "#22c55e";
+      } else {
+        state.streak = 0;
+        l2Box2.style.borderColor = "#fb923c";
+      }
+
+      updateHeader();
+
+      setTimeout(nextQuestionOrLevel, 1200);
+    }
+
+    // LEVEL 3: قفزات الأرنب
+    function createQuestionL3() {
+      let start = randInt(1, 9);
+      let maxStep = 10 - start;
+      let step = randInt(1, maxStep);
+      let end = start + step;
+
+      state.correctAnswer = end;
+      state.numberLineStart = start;
+
+      l3QuestionText.textContent = `ابدأ من ${start} واقفز ${step} خطوة: عند أي عدد سيتوقف الأرنب؟`;
+      renderNumberLine(start, null);
+
+      const options = new Set();
+      options.add(end);
+      while (options.size < 4) {
+        const cand = randInt(1, 10);
+        options.add(cand);
+      }
+
+      const optionsArray = shuffle(Array.from(options));
+      l3ChoicesRow.innerHTML = "";
+
+      optionsArray.forEach((value) => {
+        const btn = document.createElement("button");
+        btn.className = "choice-btn";
+        btn.textContent = value;
+        btn.addEventListener("click", () => handleChoiceL3(value));
+        l3ChoicesRow.appendChild(btn);
+      });
+    }
+
+    function handleChoiceL3(value) {
+      if (state.isLocked) return;
+      state.isLocked = true;
+
+      renderNumberLine(state.numberLineStart, state.correctAnswer);
+
+      if (value === state.correctAnswer) {
+        state.correctCount++;
+        state.streak++;
+      } else {
+        state.streak = 0;
+      }
+
+      updateHeader();
+
+      setTimeout(nextQuestionOrLevel, 1400);
+    }
+
+    // الانتقال للسؤال التالي أو المستوى التالي
+    function nextQuestionOrLevel() {
+      state.questionIndexInLevel++;
+      if (state.questionIndexInLevel >= state.questionsPerLevel) {
+        if (state.level < totalLevels) {
+          state.level++;
+          state.questionIndexInLevel = 0;
+        } else {
+          showEndScreen();
+          return;
+        }
+      }
+      createQuestionForCurrentLevel();
+    }
+
+    function showEndScreen() {
+      level1Screen.classList.add("hidden");
+      level2Screen.classList.add("hidden");
+      level3Screen.classList.add("hidden");
+      endScreen.classList.remove("hidden");
+
+      const totalQuestions = state.questionsPerLevel * totalLevels;
+      endText.textContent =
+        `أنهيت ${totalQuestions} سؤالًا في ٣ مستويات. إجاباتك الصحيحة كانت ${state.correctCount}. ` +
+        (state.correctCount === totalQuestions
+          ? "ممتاز! كل إجاباتك صحيحة 🎉"
+          : "رائع! جرب مرة أخرى لتحسن نتيجتك 🌟");
+    }
+
+    function resetGame() {
+      state.level = 1;
+      state.questionIndexInLevel = 0;
+      state.correctCount = 0;
+      state.streak = 0;
+      state.correctAnswer = null;
+      state.isLocked = false;
+      progressFill.style.width = "0%";
+
+      endScreen.classList.add("hidden");
+      createQuestionForCurrentLevel();
+    }
+
+    restartBtn.addEventListener("click", resetGame);
+
+    // تشغيل أول مرة
+    createQuestionForCurrentLevel();
+  </script>
+</body>
+</html>
